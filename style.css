@@ -140,7 +140,8 @@ main section { display: none; width: 100%; max-width: 720px; }
 
 body[data-state="countdown"] #countdown,
 body[data-state="final"] #final,
-body[data-state="party"] #party { display: block; animation: rise .4s var(--ease); }
+body[data-state="party"] #party,
+body[data-state="closed"] #closed { display: block; animation: rise .4s var(--ease); }
 
 @keyframes rise {
   from { opacity: 0; transform: translateY(8px); }
@@ -236,6 +237,30 @@ h2 {
 
 #wish-button[hidden] { display: none; }
 
+.note { margin-top: 20px; color: var(--muted); font-size: .875rem; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+
+/* ---------- Màn khép lại: chỉ còn bầu trời đêm và một dòng ---------- */
+
+#closed p {
+  max-width: 22rem;
+  margin: 0 auto;
+  font-size: clamp(1.15rem, 4vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+/* Lúc còn đang chờ giờ máy chủ cũng chỉ hiện bầu trời, tránh chớp nút và chân trang. */
+body[data-state="loading"] :is(#sound, footer),
+body[data-state="closed"] :is(#sound, #city, #fireworks, footer) { opacity: 0; visibility: hidden; }
+
+body.smooth[data-state="closed"] :is(#sound, #city, #fireworks, footer) { transition: opacity 1.2s, visibility 1.2s; }
+body.smooth[data-state="closed"] #closed { animation: appear 2s var(--ease); }
+
+@keyframes appear {
+  0%, 40% { opacity: 0; }
+}
+
 /* Dải đất đặc dưới chân thành phố: chữ ghi chú không nằm đè lên cửa sổ. */
 footer {
   position: relative;
@@ -266,6 +291,7 @@ footer {
   h2 br { display: none; }
   #wish { margin-top: 14px; padding: 12px 18px; font-size: 1.05rem; }
   #wish-button { margin-top: 16px; }
+  .note { margin-top: 10px; font-size: .8125rem; }
 }
 
 @media (prefers-reduced-transparency: reduce) {

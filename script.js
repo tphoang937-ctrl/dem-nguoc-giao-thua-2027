@@ -3,6 +3,7 @@
 
   // Mốc cố định theo giờ Việt Nam, không phụ thuộc múi giờ của máy.
   const TARGET = Date.parse('2027-01-01T00:00:00+07:00');
+  const CLOSE = TARGET + 10 * 60 * 1000; // trang khép lại lúc 0 giờ 10
   const RESYNC_MS = 5 * 60 * 1000;
 
   const $ = (id) => document.getElementById(id);
@@ -15,6 +16,9 @@
   let anchor = { epoch: Date.now(), wall: Date.now(), perf: performance.now() };
   let synced = false;
   let syncing = false;
+  let closed = false; // đã khép hẳn: không còn đường quay lại trong lần mở này
+  let renderTimer;
+  let resyncTimer;
 
   function now() {
     const byPerf = performance.now() - anchor.perf;
@@ -48,12 +52,12 @@
 
   // Lấy vài mẫu rồi giao các khoảng lại để chính xác hơn một giây.
   async function sync(onFirst) {
-    if (syncing) return;
+    if (syncing || closed) return;
     syncing = true;
     let range = null;
     for (let i = 0; i < 4; i++) {
       const s = await sample();
-      if (!s) break;
+      if (!s || closed) break;
       const lo = range ? Math.max(range.lo, s.lo) : s.lo;
       const hi = range ? Math.min(range.hi, s.hi) : s.hi;
       range = lo <= hi ? { lo, hi } : s;
@@ -117,6 +121,7 @@
 
   // Biểu tượng loa bật/tắt do CSS đổi theo aria-pressed.
   $('sound').addEventListener('click', () => {
+    if (body.dataset.state === 'closed') return;
     soundOn = !soundOn;
     if (soundOn && !audio) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -350,7 +355,7 @@
   }
 
   function claimWish() {
-    if (savedWish()) return;
+    if (now() >= CLOSE || savedWish()) return;
     const ids = Object.keys(WISHES);
     myWish = ids[Math.floor(Math.random() * ids.length)];
     try { localStorage.setItem(WISH_KEY, myWish); } catch { /* bị chặn hoặc đầy */ }
@@ -379,11 +384,65 @@
 
   const pad = (n) => String(n).padStart(2, '0');
 
+  let lastRender = 0;
+  let confirming = false;
+
+  // Xác nhận lại với máy chủ rồi mới khép hẳn, vì việc xóa câu chúc không hoàn tác được
+  // (đồng hồ máy bị chỉnh nhảy tới cũng làm now() nhảy theo).
+  async function shutDown() {
+    if (closed || confirming) return;
+    confirming = true;
+    const s = await sample();
+    confirming = false;
+    if (s) {
+      const perf = performance.now();
+      const server = (s.lo + s.hi) / 2 + perf;
+      if (Math.abs(server - now()) > 2000) anchor = { epoch: server, wall: Date.now(), perf };
+    }
+    if (now() < CLOSE) { render(); return; }
+
+    closed = true;
+    clearInterval(renderTimer);
+    clearInterval(resyncTimer);
+    if (audio) audio.close();
+    audio = null;
+    myWish = null;
+    $('wish').textContent = '';
+    // Chỉ xóa khóa của trang này: tên miền github.io còn dùng chung với trang khác.
+    for (const key of [WISH_KEY, 'giaothua2027-loi-chuc']) {
+      try { localStorage.removeItem(key); } catch { /* bị chặn */ }
+    }
+  }
+
+  // Màn khép lại. Chỉ chuyển mượt khi người xem đang nhìn đúng lúc 0 giờ 10;
+  // mở trang hay quay lại tab sau mốc thì hiện thẳng.
+  function showClosed(watching) {
+    body.classList.toggle('smooth', watching);
+    body.dataset.state = 'closed';
+    document.title = 'Trang đã khép lại';
+    soundOn = false;
+    $('sound').setAttribute('aria-pressed', 'false');
+    if (audio) audio.suspend();
+    const stopFireworks = () => { if (body.dataset.state === 'closed') fw.stop(); };
+    if (watching) setTimeout(stopFireworks, 1200);
+    else stopFireworks();
+  }
+
   function render() {
+    if (closed) return;
+    const watching = !document.hidden && Date.now() - lastRender < 1500;
+    lastRender = Date.now();
     const left = TARGET - now();
     const secs = Math.max(0, Math.ceil(left / 1000));
-    const state = left <= 0 ? 'party' : secs <= 10 ? 'final' : 'countdown';
+    const state = now() >= CLOSE ? 'closed' : left <= 0 ? 'party' : secs <= 10 ? 'final' : 'countdown';
     const previous = body.dataset.state;
+
+    if (state === 'closed') {
+      if (previous !== 'closed') showClosed(watching && previous !== 'loading');
+      // Chưa từng lấy được giờ máy chủ thì chỉ che đi, chưa xóa gì.
+      if (synced) shutDown();
+      return;
+    }
 
     if (state !== previous) {
       body.dataset.state = state;
@@ -440,14 +499,16 @@
     if (started) return;
     started = true;
     render();
-    setInterval(render, 100);
+    renderTimer = setInterval(render, 100);
   }
 
-  // Chờ giờ máy chủ (tối đa 2,5 giây) để máy sai giờ không thấy nhầm màn chúc mừng.
+  // Chờ giờ máy chủ để máy sai giờ không thấy nhầm màn hình. Mỗi yêu cầu tự hủy sau 5 giây,
+  // nên mốc dự phòng đặt dài hơn thế.
   sync(start);
-  setTimeout(start, 2500);
+  setTimeout(start, 5500);
 
-  setInterval(sync, RESYNC_MS);
+  resyncTimer = setInterval(sync, RESYNC_MS);
+  addEventListener('pageshow', () => { if (started) render(); });
   addEventListener('online', () => sync());
   document.addEventListener('visibilitychange', () => {
     fw.update();
