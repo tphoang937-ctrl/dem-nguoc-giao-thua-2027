@@ -8,12 +8,12 @@
   <meta name="theme-color" content="#070b1f">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="vi_VN">
-  <meta property="og:title" content="🎆 Đếm ngược giao thừa 2026 → 2027">
+  <meta property="og:title" content="Đếm ngược giao thừa 2026 → 2027">
   <meta property="og:description" content="Cùng đếm ngược tới 0 giờ ngày 01/01/2027 (giờ Việt Nam) rồi ngắm pháo hoa và nhận lời chúc đầu năm.">
   <meta property="og:url" content="https://tphoang937-ctrl.github.io/dem-nguoc-giao-thua-2027/">
   <meta name="twitter:card" content="summary">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎆</text></svg>">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%230c1440'/><circle cx='50' cy='50' r='26' fill='%23f3dfa2'/></svg>">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body data-state="loading">
   <canvas id="stars" aria-hidden="true"></canvas>
@@ -22,14 +22,20 @@
   <canvas id="fireworks" aria-hidden="true"></canvas>
 
   <div id="controls">
-    <button type="button" id="sound" class="pill" aria-pressed="false">🔇 Âm thanh: tắt</button>
+    <button type="button" id="sound" class="glass" aria-label="Âm thanh" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path class="speaker" d="M4 9h3.2L12 5.2v13.6L7.2 15H4z"/>
+        <path class="on" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/>
+        <path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
+      </svg>
+    </button>
   </div>
 
   <main>
     <section id="countdown" aria-label="Đồng hồ đếm ngược">
       <p class="eyebrow">Đếm ngược giao thừa</p>
-      <h1>2026 <span aria-hidden="true">→</span> 2027</h1>
-      <div class="clock" role="timer">
+      <h1>2026 <span aria-hidden="true">→</span> <em>2027</em></h1>
+      <div class="clock glass" role="timer">
         <div class="unit"><b id="d">--</b><span>ngày</span></div>
         <div class="unit"><b id="h">--</b><span>giờ</span></div>
         <div class="unit"><b id="m">--</b><span>phút</span></div>
@@ -42,9 +48,9 @@
     </section>
 
     <section id="party" aria-live="polite">
-      <h2>Chúc mừng<br>năm mới <em>2027</em></h2>
-      <p id="wish"></p>
-      <button type="button" id="wish-button" class="pill">✨ Chạm để nhận lời chúc của bạn</button>
+      <h2>Chúc mừng <br>năm mới <em>2027</em></h2>
+      <p id="wish" class="glass"></p>
+      <button type="button" id="wish-button" class="glass">Chạm để nhận lời chúc của bạn</button>
     </section>
   </main>
 
@@ -54,6 +60,6 @@
   </footer>
 
   <noscript><p class="noscript">Trang cần bật JavaScript để đếm ngược.</p></noscript>
-  <script src="script.js"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>

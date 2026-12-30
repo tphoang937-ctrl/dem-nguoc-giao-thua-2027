@@ -115,6 +115,7 @@
     }
   }
 
+  // Biểu tượng loa bật/tắt do CSS đổi theo aria-pressed.
   $('sound').addEventListener('click', () => {
     soundOn = !soundOn;
     if (soundOn && !audio) {
@@ -126,7 +127,6 @@
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     }
     $('sound').setAttribute('aria-pressed', String(soundOn));
-    $('sound').textContent = soundOn ? '🔊 Âm thanh: bật' : '🔇 Âm thanh: tắt';
     if (soundOn) audio.resume().then(() => tone(880, 0.15, 0.2));
   });
 
@@ -337,7 +337,7 @@
     w21: 'Chúc bạn khỏe để làm, vui để sống và rảnh để yêu thương.',
   };
   // Mỗi người một lời chúc, lưu trên máy của họ. Đổi khóa này thì ai cũng được chọn lại.
-  const WISH_KEY = 'giaothua2027-loi-chuc';
+  const WISH_KEY = 'giaothua2027-loi-chuc-that';
   let myWish = null; // dùng khi localStorage bị chặn: giữ một câu suốt lần mở trang
 
   // Luôn đọc lại bộ nhớ trước, để các tab đang mở dùng chung một câu.
@@ -375,13 +375,12 @@
 
   /* ---------- Màn hình ---------- */
 
-  let timeLeft = () => TARGET - now();
   let shownSecond = null;
 
   const pad = (n) => String(n).padStart(2, '0');
 
   function render() {
-    const left = timeLeft();
+    const left = TARGET - now();
     const secs = Math.max(0, Math.ceil(left / 1000));
     const state = left <= 0 ? 'party' : secs <= 10 ? 'final' : 'countdown';
     const previous = body.dataset.state;
@@ -390,7 +389,7 @@
       body.dataset.state = state;
       shownSecond = null;
       if (state === 'party') {
-        document.title = '🎆 Chúc mừng năm mới 2027';
+        document.title = 'Chúc mừng năm mới 2027';
         fw.start();
       } else {
         fw.stop();
@@ -442,43 +441,6 @@
     started = true;
     render();
     setInterval(render, 100);
-
-    /* ===== XEM THỬ 0 GIỜ: bắt đầu (xóa trọn khối này để gỡ) =====
-       KHI GỠ KHỐI NÀY: đổi luôn WISH_KEY (vd. thêm '-that'), để câu nhận lúc
-       xem thử không dính sang giao thừa thật. */
-    {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.id = 'preview';
-      button.className = 'pill';
-      const label = '▶ Xem thử 0 giờ';
-      button.textContent = label;
-      $('controls').prepend(button);
-
-      const realLeft = timeLeft;
-      let startedAt = null;
-      const end = () => {
-        startedAt = null;
-        timeLeft = realLeft;
-        button.textContent = label;
-        render();
-      };
-      button.addEventListener('click', () => {
-        if (startedAt !== null) { end(); return; }
-        startedAt = performance.now();
-        timeLeft = () => 10000 - (performance.now() - startedAt);
-        button.textContent = '■ Quay về giờ thật';
-        render();
-      });
-      setInterval(() => {
-        const real = realLeft();
-        // Gần giao thừa thật hoặc đã qua thì ẩn nút, để không che mất khoảnh khắc thật.
-        const hide = real < 30000;
-        button.hidden = hide;
-        if (startedAt !== null && (hide || performance.now() - startedAt > 25000)) end();
-      }, 250);
-    }
-    /* ===== XEM THỬ 0 GIỜ: kết thúc ===== */
   }
 
   // Chờ giờ máy chủ (tối đa 2,5 giây) để máy sai giờ không thấy nhầm màn chúc mừng.
