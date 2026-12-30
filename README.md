@@ -6,7 +6,7 @@
 
 - Mốc giờ cố định: `2027-01-01T00:00:00+07:00` (giờ Việt Nam).
 - Giờ lấy từ header `Date` của máy chủ, nên máy để sai giờ hoặc sai múi giờ vẫn đếm đúng. Mất mạng thì dùng giờ máy.
-- Đúng 0 giờ có pháo hoa; chạm màn hình để nhận lời chúc.
+- Đúng 0 giờ có pháo hoa; chạm màn hình để nhận lời chúc của bạn (mỗi người một câu, lưu trên trình duyệt đó).
 - Âm thanh mặc định tắt.
 
 HTML, CSS và JavaScript thuần: không thư viện, không bước build, không theo dõi người xem. Mở `index.html` qua bất kỳ máy chủ tĩnh nào là chạy.

@@ -146,7 +146,7 @@ h1 {
   to { transform: scale(1); opacity: 1; }
 }
 
-body[data-state="party"] { cursor: pointer; user-select: none; -webkit-user-select: none; }
+body[data-state="party"]:not(.has-wish) { cursor: pointer; user-select: none; -webkit-user-select: none; }
 
 h2 {
   font-size: clamp(2.4rem, 11vw, 5.5rem);

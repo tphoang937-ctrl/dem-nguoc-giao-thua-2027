@@ -312,43 +312,66 @@
 
   /* ---------- Lời chúc ---------- */
 
-  const WISHES = [
-    'Chúc bạn năm mới bình an, sức khỏe dồi dào và lúc nào cũng có chuyện vui để kể.',
-    'Năm 2027, mong mọi điều bạn đang chờ đều đến đúng lúc.',
-    'Chúc bạn ngủ ngon, ăn ngon và bớt lo nghĩ hơn năm cũ.',
-    'Mong năm nay bạn làm được việc mình thích và được trả công xứng đáng.',
-    'Chúc cả nhà bạn mạnh khỏe, quây quần, bữa cơm nào cũng rộn tiếng cười.',
-    'Chúc bạn thi đâu đậu đó, học gì cũng vào.',
-    'Năm mới, chúc ví bạn dày lên còn muộn phiền thì mỏng đi.',
-    'Mong bạn gặp được những người tử tế, và được đối xử dịu dàng.',
-    'Chúc bạn đủ can đảm để bắt đầu điều còn đang chần chừ.',
-    'Chúc công việc hanh thông, đồng nghiệp dễ thương, hạn chót dễ thở.',
-    'Mong những chuyện không vui ở lại hết trong năm cũ.',
-    'Chúc bạn đi nhiều nơi mới, ăn nhiều món ngon và về nhà an toàn.',
-    'Năm 2027, chúc bạn thương mình nhiều hơn một chút.',
-    'Chúc tình cảm của bạn ấm áp, người bạn thương cũng thương bạn thật nhiều.',
-    'Mong mỗi sáng thức dậy bạn đều thấy có điều đáng để mong chờ.',
-    'Chúc bạn vạn sự như ý, nếu chưa như ý thì cũng nhẹ lòng.',
-    'Chúc những kế hoạch dang dở của bạn năm nay về đích.',
-    'Mong bạn luôn có người để gọi khi vui và chỗ để về khi mệt.',
-    'Chúc bạn một năm rực rỡ như màn pháo hoa đêm nay.',
-    'Chúc mừng năm mới! Mong may mắn gõ cửa nhà bạn thật sớm.',
-    'Chúc bạn khỏe để làm, vui để sống và rảnh để yêu thương.',
-  ];
-  let lastWish = -1;
+  // Mỗi câu có mã cố định (thứ được lưu trên máy người xem): sửa hay đổi thứ tự câu thì giữ nguyên mã.
+  const WISHES = {
+    w01: 'Chúc bạn năm mới bình an, sức khỏe dồi dào và lúc nào cũng có chuyện vui để kể.',
+    w02: 'Năm 2027, mong mọi điều bạn đang chờ đều đến đúng lúc.',
+    w03: 'Chúc bạn ngủ ngon, ăn ngon và bớt lo nghĩ hơn năm cũ.',
+    w04: 'Mong năm nay bạn làm được việc mình thích và được trả công xứng đáng.',
+    w05: 'Chúc cả nhà bạn mạnh khỏe, quây quần, bữa cơm nào cũng rộn tiếng cười.',
+    w06: 'Chúc bạn thi đâu đậu đó, học gì cũng vào.',
+    w07: 'Năm mới, chúc ví bạn dày lên còn muộn phiền thì mỏng đi.',
+    w08: 'Mong bạn gặp được những người tử tế, và được đối xử dịu dàng.',
+    w09: 'Chúc bạn đủ can đảm để bắt đầu điều còn đang chần chừ.',
+    w10: 'Chúc công việc hanh thông, đồng nghiệp dễ thương, hạn chót dễ thở.',
+    w11: 'Mong những chuyện không vui ở lại hết trong năm cũ.',
+    w12: 'Chúc bạn đi nhiều nơi mới, ăn nhiều món ngon và về nhà an toàn.',
+    w13: 'Năm 2027, chúc bạn thương mình nhiều hơn một chút.',
+    w14: 'Chúc tình cảm của bạn ấm áp, người bạn thương cũng thương bạn thật nhiều.',
+    w15: 'Mong mỗi sáng thức dậy bạn đều thấy có điều đáng để mong chờ.',
+    w16: 'Chúc bạn vạn sự như ý, nếu chưa như ý thì cũng nhẹ lòng.',
+    w17: 'Chúc những kế hoạch dang dở của bạn năm nay về đích.',
+    w18: 'Mong bạn luôn có người để gọi khi vui và chỗ để về khi mệt.',
+    w19: 'Chúc bạn một năm rực rỡ như màn pháo hoa đêm nay.',
+    w20: 'Chúc mừng năm mới! Mong may mắn gõ cửa nhà bạn thật sớm.',
+    w21: 'Chúc bạn khỏe để làm, vui để sống và rảnh để yêu thương.',
+  };
+  // Mỗi người một lời chúc, lưu trên máy của họ. Đổi khóa này thì ai cũng được chọn lại.
+  const WISH_KEY = 'giaothua2027-loi-chuc';
+  let myWish = null; // dùng khi localStorage bị chặn: giữ một câu suốt lần mở trang
+
+  // Luôn đọc lại bộ nhớ trước, để các tab đang mở dùng chung một câu.
+  function savedWish() {
+    try {
+      const id = localStorage.getItem(WISH_KEY);
+      if (Object.hasOwn(WISHES, id)) myWish = id;
+    } catch { /* bị chặn */ }
+    return myWish;
+  }
+
+  function claimWish() {
+    if (savedWish()) return;
+    const ids = Object.keys(WISHES);
+    myWish = ids[Math.floor(Math.random() * ids.length)];
+    try { localStorage.setItem(WISH_KEY, myWish); } catch { /* bị chặn hoặc đầy */ }
+  }
 
   function showWish() {
-    let i = Math.floor(Math.random() * (lastWish < 0 ? WISHES.length : WISHES.length - 1));
-    if (lastWish >= 0 && i >= lastWish) i++;
-    lastWish = i;
-    $('wish').textContent = WISHES[i];
-    $('wish-button').textContent = '✨ Chạm để nhận lời chúc khác';
+    const id = body.dataset.state === 'party' ? savedWish() : null;
+    $('wish').textContent = id ? WISHES[id] : '';
+    $('wish-button').hidden = Boolean(id);
+    body.classList.toggle('has-wish', Boolean(id));
   }
 
   // Chạm ở đâu cũng được, trừ thanh nút phía trên. Bàn phím dùng nút lời chúc.
   document.addEventListener('click', (e) => {
-    if (body.dataset.state === 'party' && !e.target.closest('#controls')) showWish();
+    if (body.dataset.state !== 'party' || e.target.closest('#controls')) return;
+    claimWish();
+    showWish();
   });
+
+  // Tab khác vừa lưu câu: hiện đúng câu đó.
+  addEventListener('storage', showWish);
 
   /* ---------- Màn hình ---------- */
 
@@ -371,10 +394,8 @@
         fw.start();
       } else {
         fw.stop();
-        $('wish').textContent = '';
-        $('wish-button').textContent = '✨ Chạm để nhận lời chúc';
-        lastWish = -1;
       }
+      showWish();
     }
 
     if (state === 'party' || secs === shownSecond) return;
@@ -422,7 +443,9 @@
     render();
     setInterval(render, 100);
 
-    /* ===== XEM THỬ 0 GIỜ: bắt đầu (xóa trọn khối này để gỡ) ===== */
+    /* ===== XEM THỬ 0 GIỜ: bắt đầu (xóa trọn khối này để gỡ) =====
+       KHI GỠ KHỐI NÀY: đổi luôn WISH_KEY (vd. thêm '-that'), để câu nhận lúc
+       xem thử không dính sang giao thừa thật. */
     {
       const button = document.createElement('button');
       button.type = 'button';
